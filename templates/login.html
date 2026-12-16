@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Вход</h2>
+<form method="post">
+  <input name="username" placeholder="Логин" required><br>
+  <input name="password" type="password" placeholder="Пароль" required><br>
+  <button>Войти</button>
+</form>
+<p>Не знаете пароль? <a href="{{ url_for('register') }}">Спросите разработчика!</a></p>
+{% endblock %}

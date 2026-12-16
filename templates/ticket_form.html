@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Новая заявка</h2>
+<form method="post">
+  <input name="title" placeholder="Тема" required><br>
+  <textarea name="description" placeholder="Описание"></textarea><br>
+  <select name="category_id">
+    <option value="">-- категория --</option>
+    {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+  </select><br>
+  <select name="priority">
+    <option value="low">Низкий</option>
+    <option value="medium" selected>Средний</option>
+    <option value="high">Высокий</option>
+  </select><br>
+  <button>Создать</button>
+</form>
+{% endblock %}

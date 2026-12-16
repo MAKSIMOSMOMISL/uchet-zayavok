@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Заявки</h2>
+<table border="1" cellpadding="5">
+<tr><th>#</th><th>Тема</th><th>Категория</th><th>Приоритет</th><th>Статус</th><th>Заявитель</th></tr>
+{% for t in tickets %}
+<tr>
+  <td><a href="{{ url_for('ticket_detail', tid=t.id) }}">{{ t.id }}</a></td>
+  <td>{{ t.title }}</td>
+  <td>{{ t.category or '-' }}</td>
+  <td>{{ t.priority }}</td>
+  <td>{{ STATUS_LABEL[t.status] }}</td>
+  <td>{{ t.requester }}</td>
+</tr>
+{% endfor %}
+</table>
+{% endblock %}

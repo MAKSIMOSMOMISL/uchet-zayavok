@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><title>Service Desk</title></head>
+<body>
+<nav>
+  {% if current_user.is_authenticated %}
+    <a href="{{ url_for('tickets') }}">Заявки</a> |
+    <a href="{{ url_for('ticket_new') }}">Новая заявка</a> |
+    {% if current_user.role == 'admin' %}<a href="{{ url_for('admin') }}">Админка</a> |{% endif %}
+    {{ current_user.username }} ({{ current_user.role }}) |
+    <a href="{{ url_for('logout') }}">Выйти</a>
+  {% endif %}
+</nav>
+<hr>
+{% with msgs = get_flashed_messages() %}{% for m in msgs %}<p style="color:red">{{ m }}</p>{% endfor %}{% endwith %}
+{% block content %}{% endblock %}
+</body>
+</html>
