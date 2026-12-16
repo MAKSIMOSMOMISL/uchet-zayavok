@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Админ-панель</h2>
+
+<h3>Категории</h3>
+<form method="post">
+  <input type="hidden" name="action" value="add_category">
+  <input name="name" placeholder="Название" required>
+  <button>Добавить</button>
+</form>
+<ul>
+{% for c in cats %}
+  <li>{{ c.name }}
+    <form method="post" style="display:inline">
+      <input type="hidden" name="action" value="delete_category">
+      <input type="hidden" name="category_id" value="{{ c.id }}">
+      <button>Удалить</button>
+    </form>
+  </li>
+{% endfor %}
+</ul>
+
+<h3>Пользователи</h3>
+<table border="1" cellpadding="5">
+<tr><th>ID</th><th>Логин</th><th>Email</th><th>Роль</th><th>Изменить</th></tr>
+{% for u in users %}
+<tr>
+  <td>{{ u.id }}</td><td>{{ u.username }}</td><td>{{ u.email }}</td><td>{{ ROLE_LABEL[u.role] }}</td>
+  <td>
+    <form method="post">
+      <input type="hidden" name="action" value="set_role">
+      <input type="hidden" name="user_id" value="{{ u.id }}">
+      <select name="role">
+        {% for k,v in ROLE_LABEL.items() %}
+          <option value="{{ k }}" {% if u.role==k %}selected{% endif %}>{{ v }}</option>
+        {% endfor %}
+      </select>
+      <button>Сохранить</button>
+    </form>
+  </td>
+</tr>
+{% endfor %}
+</table>
+
+<h3>Журнал действий (последние 100)</h3>
+<table border="1" cellpadding="5">
+<tr><th>Когда</th><th>Пользователь</th><th>Действие</th><th>Детали</th></tr>
+{% for l in logs %}
+<tr><td>{{ l.created_at }}</td><td>{{ l.username or '-' }}</td><td>{{ l.action }}</td><td>{{ l.details }}</td></tr>
+{% endfor %}
+</table>
+{% endblock %}

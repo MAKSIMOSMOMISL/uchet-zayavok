@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Заявка #{{ t.id }}: {{ t.title }}</h2>
+<p><b>Описание:</b> {{ t.description }}</p>
+<p><b>Категория:</b> {{ t.category or '-' }} | <b>Приоритет:</b> {{ t.priority }}</p>
+<p><b>Статус:</b> {{ STATUS_LABEL[t.status] }} | <b>Заявитель:</b> {{ t.requester }} |
+   <b>Исполнитель:</b> {{ t.executor or '-' }}</p>
+
+{% if STATUS_FLOW.get(t.status) %}
+<form method="post" action="{{ url_for('ticket_status', tid=t.id) }}">
+  <select name="status">
+    {% for s in STATUS_FLOW[t.status] %}<option value="{{ s }}">{{ STATUS_LABEL[s] }}</option>{% endfor %}
+  </select>
+  <button>Сменить статус</button>
+</form>
+{% endif %}
+
+{% if current_user.role in ['admin','executor'] %}
+<form method="post" action="{{ url_for('ticket_assign', tid=t.id) }}">
+  <select name="executor_id">
+    <option value="">-- не назначен --</option>
+    {% for e in executors %}<option value="{{ e.id }}">{{ e.username }}</option>{% endfor %}
+  </select>
+  <button>Назначить исполнителя</button>
+</form>
+{% endif %}
+
+<h3>Вложения</h3>
+<form method="post" action="{{ url_for('upload', tid=t.id) }}" enctype="multipart/form-data">
+  <input type="file" name="file" required>
+  <button>Загрузить</button>
+</form>
+<ul>
+{% for a in atts %}
+  <li><a href="{{ url_for('download', aid=a.id) }}">{{ a.filename }}</a> ({{ a.size }} байт)</li>
+{% endfor %}
+</ul>
+
+<h3>История изменений</h3>
+<ul>
+{% for h in history %}
+  <li>{{ h.created_at }} — {{ h.username or 'system' }}: {{ h.action }}
+      {% if h.old_value or h.new_value %} [{{ h.old_value }} → {{ h.new_value }}]{% endif %}</li>
+{% endfor %}
+</ul>
+{% endblock %}
