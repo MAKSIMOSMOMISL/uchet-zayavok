@@ -1,0 +1,116 @@
+:root{
+  --bg:#0b0f0e; --panel:#121817; --panel2:#161d1c; --line:#1f2a28;
+  --text:#e6f0ed; --muted:#8aa19b; --accent:#2ee6a6; --accent2:#1ccf92;
+  --warn:#f5b942; --danger:#ff6b6b; --violet:#8b7cf6; --blue:#4aa8ff;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+     font-family:Inter,Segoe UI,Roboto,system-ui,sans-serif;font-size:14px}
+a{color:inherit;text-decoration:none}
+.muted{color:var(--muted)}
+.row{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+
+.topbar{display:flex;align-items:center;gap:16px;padding:14px 24px;
+        border-bottom:1px solid var(--line);background:#0e1413;position:sticky;top:0;z-index:10}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.brand .logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#2ee6a6,#0e8a63);
+             display:grid;place-items:center;color:#062018;font-weight:800}
+.brand small{color:var(--muted);font-weight:400;font-size:11px;margin-left:4px}
+
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);
+          display:grid;place-items:center;color:var(--muted);cursor:pointer}
+.icon-btn:hover{color:var(--accent);border-color:var(--accent2)}
+
+.layout{display:flex;min-height:calc(100vh - 61px)}
+.sidebar{width:230px;border-right:1px solid var(--line);background:#0e1413;padding:18px 12px;
+         display:flex;flex-direction:column;gap:4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--muted)}
+.nav-item:hover{background:var(--panel);color:var(--text)}
+.nav-item.active{background:linear-gradient(135deg,#123c30,#0f2a23);color:var(--accent);
+                 border:1px solid #1f6f55}
+.nav-item .ic{width:18px;text-align:center}
+.main{flex:1;padding:24px;max-width:1400px}
+
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;
+     border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--accent2)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:0;color:#062018}
+.btn-danger{background:transparent;border-color:#5a2a2a;color:var(--danger)}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+.grid-2{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin:18px 0}
+.stat .label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stat .value{font-size:30px;font-weight:700;margin-top:6px}
+.stat .value small{font-size:14px;color:var(--muted);font-weight:400}
+.stat .sub{font-size:12px;color:var(--muted);margin-top:4px}
+
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600}
+.b-new{background:#123c30;color:var(--accent)}
+.b-prog{background:#2a2a4a;color:var(--violet)}
+.b-review{background:#4a3c1a;color:var(--warn)}
+.b-closed{background:#1a3a2a;color:#7ee0a0}
+.b-rejected{background:#4a1f1f;color:var(--danger)}
+
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+tr:hover td{background:#0f1514}
+
+input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);
+                      background:var(--panel2);color:var(--text);font-size:14px;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--accent2)}
+label{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px}
+.alert{padding:10px 14px;border-radius:10px;background:#2a1f1f;border:1px solid #5a2a2a;
+       color:#ffb3b3;margin-bottom:14px}
+
+.flow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.flow-step{padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.flow-step.on{background:#123c30;color:var(--accent);border-color:#1f6f55}
+
+h1{font-size:26px;margin:0}
+h2{font-size:18px;margin:0 0 12px}
+h3{font-size:15px;margin:18px 0 10px}
+
+body.login-page{min-height:100vh;display:flex;flex-direction:column}
+.login-topbar{display:flex;align-items:center;justify-content:space-between;
+              padding:14px 24px;border-bottom:1px solid var(--line);background:#0e1413}
+.login-topbar .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.login-topbar .brand .logo{width:30px;height:30px;border-radius:9px;
+  background:linear-gradient(135deg,#2ee6a6,#0e8a63);
+  display:grid;place-items:center;color:#062018;font-weight:800}
+.login-topbar .brand small{color:var(--muted);font-weight:400;font-size:11px;margin-left:4px}
+.login-topbar .icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);
+  background:var(--panel);display:grid;place-items:center;color:var(--muted)}
+.login-wrap{flex:1;display:grid;place-items:center;padding:40px 16px}
+.login-card{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);
+  border-radius:18px;padding:32px 28px 26px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.login-card .logo-big{width:54px;height:54px;margin:0 auto 14px;border-radius:16px;
+  background:linear-gradient(135deg,#2ee6a6,#0e8a63);display:grid;place-items:center;
+  color:#062018;font-weight:800;font-size:22px;box-shadow:0 0 0 6px rgba(46,230,166,.08)}
+.login-card h1{font-size:20px;text-align:center;margin:0}
+.login-card .sub{text-align:center;color:var(--muted);font-size:12px;margin:4px 0 22px}
+.login-card input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--text);font-size:14px;margin-bottom:12px}
+.login-card input:focus{outline:0;border-color:var(--accent2)}
+.login-card .btn-primary{width:100%;padding:12px;border-radius:10px;border:0;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#062018;font-weight:700;font-size:14px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px}
+.login-card .btn-primary:hover{filter:brightness(1.05)}
+.login-card .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:16px}
+.login-card .foot a{color:var(--accent)}
+.login-card .foot .dev-note{
+  color:var(--accent);
+  font-weight:600;
+  cursor:default;
+  user-select:none;
+}
+
+@media(max-width:900px){
+  .sidebar{display:none}
+  .grid-4,.grid-3,.grid-2{grid-template-columns:1fr}
+}
