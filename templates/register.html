@@ -1,10 +1,44 @@
-{% extends "base.html" %}
-{% block content %}
-<h2>Регистрация</h2>
-<form method="post">
-  <input name="username" placeholder="Логин" required><br>
-  <input name="email" placeholder="Email"><br>
-  <input name="password" type="password" placeholder="Пароль" required><br>
-  <button>Зарегистрироваться</button>
-</form>
-{% endblock %}
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Регистрация · Service Desk</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-page">
+
+<header class="login-topbar">
+  <a class="brand" href="{{ url_for('login') }}">
+    <span class="logo">SD</span> Service Desk <small>v1.0</small>
+  </a>
+  <div class="icon-btn" title="Тема">◐</div>
+</header>
+
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="logo-big">SD</div>
+    <h1>Регистрация</h1>
+    <div class="sub">Создайте аккаунт заявителя</div>
+
+    {% with msgs = get_flashed_messages() %}
+      {% for m in msgs %}<div class="alert">{{ m }}</div>{% endfor %}
+    {% endwith %}
+
+    <form method="post">
+      <input name="username" placeholder="Логин" required autofocus>
+      <input name="email" type="email" placeholder="Email (необязательно)">
+      <input name="password" type="password" placeholder="Пароль" required>
+      <button class="btn-primary" type="submit">
+        <span>＋</span> Создать аккаунт
+      </button>
+    </form>
+
+    <div class="foot">
+      Уже есть аккаунт? <a href="{{ url_for('login') }}">Войти</a>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
