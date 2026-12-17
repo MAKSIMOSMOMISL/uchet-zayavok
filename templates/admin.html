@@ -1,52 +1,85 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Админ-панель</h2>
+<h1>Админ-панель</h1>
 
-<h3>Категории</h3>
-<form method="post">
-  <input type="hidden" name="action" value="add_category">
-  <input name="name" placeholder="Название" required>
-  <button>Добавить</button>
-</form>
-<ul>
-{% for c in cats %}
-  <li>{{ c.name }}
-    <form method="post" style="display:inline">
-      <input type="hidden" name="action" value="delete_category">
-      <input type="hidden" name="category_id" value="{{ c.id }}">
-      <button>Удалить</button>
+<div class="grid-2">
+  <div class="card">
+    <h2>Категории</h2>
+    <form method="post" class="row" style="margin-bottom:14px">
+      <input type="hidden" name="action" value="add_category">
+      <input name="name" placeholder="Название категории" required>
+      <button class="btn btn-primary" style="white-space:nowrap">Добавить</button>
     </form>
-  </li>
-{% endfor %}
-</ul>
+    <table>
+      {% for c in cats %}
+      <tr>
+        <td>{{ c.name }}</td>
+        <td style="width:1%">
+          <form method="post">
+            <input type="hidden" name="action" value="delete_category">
+            <input type="hidden" name="category_id" value="{{ c.id }}">
+            <button class="btn btn-danger">Удалить</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
 
-<h3>Пользователи</h3>
-<table border="1" cellpadding="5">
-<tr><th>ID</th><th>Логин</th><th>Email</th><th>Роль</th><th>Изменить</th></tr>
-{% for u in users %}
-<tr>
-  <td>{{ u.id }}</td><td>{{ u.username }}</td><td>{{ u.email }}</td><td>{{ ROLE_LABEL[u.role] }}</td>
-  <td>
-    <form method="post">
-      <input type="hidden" name="action" value="set_role">
-      <input type="hidden" name="user_id" value="{{ u.id }}">
-      <select name="role">
-        {% for k,v in ROLE_LABEL.items() %}
-          <option value="{{ k }}" {% if u.role==k %}selected{% endif %}>{{ v }}</option>
-        {% endfor %}
-      </select>
-      <button>Сохранить</button>
-    </form>
-  </td>
-</tr>
-{% endfor %}
-</table>
+  <div class="card">
+    <h2>Пользователи</h2>
+    <table>
+      <tr><th>Логин</th><th>Email</th><th>Роль</th></tr>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.username }}</td>
+        <td class="muted">{{ u.email or '—' }}</td>
+        <td>
+          <form method="post" class="row">
+            <input type="hidden" name="action" value="set_role">
+            <input type="hidden" name="user_id" value="{{ u.id }}">
+            <select name="role" style="min-width:130px">
+              {% for k,v in ROLE_LABEL.items() %}
+                <option value="{{ k }}" {% if u.role==k %}selected{% endif %}>{{ v }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn">OK</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
 
-<h3>Журнал действий (последние 100)</h3>
-<table border="1" cellpadding="5">
-<tr><th>Когда</th><th>Пользователь</th><th>Действие</th><th>Детали</th></tr>
-{% for l in logs %}
-<tr><td>{{ l.created_at }}</td><td>{{ l.username or '-' }}</td><td>{{ l.action }}</td><td>{{ l.details }}</td></tr>
-{% endfor %}
-</table>
+<div class="card" style="margin-top:14px">
+  <h2>Создать пользователя</h2>
+  <form method="post" class="row" style="flex-wrap:wrap;gap:10px">
+    <input type="hidden" name="action" value="add_user">
+    <input name="username" placeholder="Логин" required style="max-width:160px">
+    <input name="email" placeholder="Email" style="max-width:200px">
+    <input name="password" type="password" placeholder="Пароль" required style="max-width:160px">
+    <select name="role" style="max-width:160px">
+      {% for k,v in ROLE_LABEL.items() %}
+        <option value="{{ k }}">{{ v }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-primary">Создать</button>
+  </form>
+</div>
+
+<div class="card" style="margin-top:14px">
+  <h2>Журнал действий</h2>
+  <table>
+    <tr><th>Когда</th><th>Пользователь</th><th>Действие</th><th>Детали</th></tr>
+    {% for l in logs %}
+    <tr>
+      <td class="muted">{{ l.created_at }}</td>
+      <td>{{ l.username or '—' }}</td>
+      <td>{{ l.action }}</td>
+      <td class="muted">{{ l.details }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
 {% endblock %}
