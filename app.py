@@ -1,4 +1,5 @@
 import os
+import sqlite3
 from functools import wraps
 from flask import Flask, render_template, request, redirect, url_for, flash, send_from_directory, abort
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
@@ -9,7 +10,7 @@ from models import get_db, init_db, now, log_action
 app = Flask(__name__)
 app.secret_key = "dev-secret-change-me"
 app.config["UPLOAD_FOLDER"] = "uploads"
-app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # 5 MB
 
 ALLOWED_EXT = {"png", "jpg", "jpeg", "pdf", "txt", "docx"}
 STATUS_FLOW = {
@@ -23,12 +24,17 @@ ROLE_LABEL = {"requester": "Заявитель", "executor": "Исполните
 STATUS_LABEL = {"new": "Новая", "in_progress": "В работе", "review": "На проверке",
                 "closed": "Закрыта", "rejected": "Отклонена"}
 
+@app.context_processor
+def inject_globals():
+    return {"ROLE_LABEL": ROLE_LABEL, "STATUS_LABEL": STATUS_LABEL}
+
 os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 init_db()
 
 login_manager = LoginManager(app)
 login_manager.login_view = "login"
 login_manager.login_message = "Пожалуйста, войдите, чтобы открыть эту страницу."
+login_manager.login_message_category = "info"
 
 class User(UserMixin):
     def __init__(self, row):
@@ -55,32 +61,6 @@ def role_required(*roles):
         return wrapper
     return deco
 
-@app.route("/register", methods=["GET", "POST"])
-def register():
-    if request.method == "POST":
-        username = request.form["username"].strip()
-        password = request.form["password"]
-        email = request.form.get("email", "").strip()
-        if not username or not password:
-            flash("Логин и пароль обязательны")
-            return redirect(url_for("register"))
-        conn = get_db()
-        try:
-            conn.execute(
-                "INSERT INTO users(username, password_hash, email, role, created_at) VALUES (?,?,?,?,?)",
-                (username, generate_password_hash(password), email, "requester", now())
-            )
-            conn.commit()
-        except Exception:
-            flash("Пользователь уже существует")
-            conn.close()
-            return redirect(url_for("register"))
-        log_action(conn, None, "register", username)
-        conn.commit()
-        conn.close()
-        flash("Регистрация успешна, войдите")
-        return redirect(url_for("login"))
-    return render_template("register.html")
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -125,8 +105,21 @@ def tickets():
                                FROM tickets t LEFT JOIN categories c ON t.category_id=c.id
                                LEFT JOIN users u ON t.requester_id=u.id
                                WHERE t.requester_id=? ORDER BY t.created_at DESC""", (current_user.id,)).fetchall()
+
+    stats = conn.execute("""
+        SELECT
+          COUNT(*) AS total,
+          SUM(CASE WHEN status='new' THEN 1 ELSE 0 END) AS new_cnt,
+          SUM(CASE WHEN status='in_progress' THEN 1 ELSE 0 END) AS prog_cnt,
+          SUM(CASE WHEN status='review' THEN 1 ELSE 0 END) AS review_cnt,
+          SUM(CASE WHEN status='closed' THEN 1 ELSE 0 END) AS closed_cnt,
+          SUM(CASE WHEN status='rejected' THEN 1 ELSE 0 END) AS rejected_cnt
+        FROM tickets
+    """).fetchone()
+    users_cnt = conn.execute("SELECT COUNT(*) AS c FROM users").fetchone()["c"]
     conn.close()
-    return render_template("tickets.html", tickets=rows, STATUS_LABEL=STATUS_LABEL)
+    return render_template("tickets.html", tickets=rows,
+                           STATUS_LABEL=STATUS_LABEL, stats=stats, users_cnt=users_cnt)
 
 @app.route("/ticket/new", methods=["GET", "POST"])
 @login_required
@@ -261,28 +254,59 @@ def download(aid):
 @role_required("admin")
 def admin():
     conn = get_db()
-    if request.method == "POST":
-        action = request.form.get("action")
-        if action == "add_category":
-            name = request.form["name"].strip()
-            if name:
-                conn.execute("INSERT OR IGNORE INTO categories(name) VALUES (?)", (name,))
-        elif action == "delete_category":
-            cid = request.form["category_id"]
-            conn.execute("DELETE FROM categories WHERE id=?", (cid,))
-        elif action == "set_role":
-            uid = request.form["user_id"]
-            role = request.form["role"]
-            if role in ROLE_LABEL:
-                conn.execute("UPDATE users SET role=? WHERE id=?", (role, uid))
-        conn.commit()
-    users = conn.execute("SELECT * FROM users ORDER BY id").fetchall()
-    cats = conn.execute("SELECT * FROM categories ORDER BY name").fetchall()
-    logs = conn.execute("""SELECT l.*, u.username FROM action_log l
-                           LEFT JOIN users u ON l.user_id=u.id
-                           ORDER BY l.created_at DESC LIMIT 100""").fetchall()
-    conn.close()
+    try:
+        if request.method == "POST":
+            action = request.form.get("action")
+            if action == "add_category":
+                name = request.form["name"].strip()
+                if name:
+                    conn.execute("INSERT OR IGNORE INTO categories(name) VALUES (?)", (name,))
+            elif action == "delete_category":
+                cid = request.form["category_id"]
+                cat = conn.execute("SELECT name FROM categories WHERE id=?", (cid,)).fetchone()
+                used = conn.execute(
+                    "SELECT COUNT(*) AS c FROM tickets WHERE category_id=?", (cid,)
+                ).fetchone()["c"]
+                if used:
+                    flash(f"Категорию «{cat['name']}» нельзя удалить: к ней привязано заявок — {used}. "
+                          f"Сначала удалите или переназначьте эти заявки.")
+                else:
+                    conn.execute("DELETE FROM categories WHERE id=?", (cid,))
+            elif action == "set_role":
+                uid = request.form["user_id"]
+                role = request.form["role"]
+                if role in ROLE_LABEL:
+                    conn.execute("UPDATE users SET role=? WHERE id=?", (role, uid))
+            elif action == "add_user":
+                username = request.form["username"].strip()
+                password = request.form["password"]
+                email = request.form.get("email", "").strip()
+                role = request.form.get("role", "requester")
+                if username and password and role in ROLE_LABEL:
+                    try:
+                        conn.execute(
+                            "INSERT INTO users(username, password_hash, email, role, created_at) VALUES (?,?,?,?,?)",
+                            (username, generate_password_hash(password), email, role, now())
+                        )
+                        log_action(conn, current_user.id, "user_create", username)
+                    except sqlite3.IntegrityError:
+                        flash("Пользователь уже существует")
+            conn.commit()
+
+        users = conn.execute("SELECT * FROM users ORDER BY id").fetchall()
+        cats = conn.execute("SELECT * FROM categories ORDER BY name").fetchall()
+        logs = conn.execute("""SELECT l.*, u.username FROM action_log l
+                               LEFT JOIN users u ON l.user_id=u.id
+                               ORDER BY l.created_at DESC LIMIT 100""").fetchall()
+    except Exception as e:
+        conn.rollback()
+        flash(f"Ошибка при выполнении операции: {e}")
+        return redirect(url_for("admin"))
+    finally:
+        conn.close()
+
     return render_template("admin.html", users=users, cats=cats, logs=logs, ROLE_LABEL=ROLE_LABEL)
+        
 
 if __name__ == "__main__":
     app.run(debug=True)
