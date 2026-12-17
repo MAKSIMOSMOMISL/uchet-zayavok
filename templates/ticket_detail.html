@@ -1,46 +1,94 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Заявка #{{ t.id }}: {{ t.title }}</h2>
-<p><b>Описание:</b> {{ t.description }}</p>
-<p><b>Категория:</b> {{ t.category or '-' }} | <b>Приоритет:</b> {{ t.priority }}</p>
-<p><b>Статус:</b> {{ STATUS_LABEL[t.status] }} | <b>Заявитель:</b> {{ t.requester }} |
-   <b>Исполнитель:</b> {{ t.executor or '-' }}</p>
+<div class="row between" style="margin-bottom:16px">
+  <div>
+    <a href="{{ url_for('tickets') }}" class="muted" style="font-size:13px">← К списку</a>
+    <h1 style="margin-top:6px">#{{ t.id }} · {{ t.title }}</h1>
+  </div>
+  <div>
+    {% if t.status == 'new' %}<span class="badge b-new">Новая</span>
+    {% elif t.status == 'in_progress' %}<span class="badge b-prog">В работе</span>
+    {% elif t.status == 'review' %}<span class="badge b-review">На проверке</span>
+    {% elif t.status == 'closed' %}<span class="badge b-closed">Закрыта</span>
+    {% else %}<span class="badge b-rejected">Отклонена</span>{% endif %}
+  </div>
+</div>
 
-{% if STATUS_FLOW.get(t.status) %}
-<form method="post" action="{{ url_for('ticket_status', tid=t.id) }}">
-  <select name="status">
-    {% for s in STATUS_FLOW[t.status] %}<option value="{{ s }}">{{ STATUS_LABEL[s] }}</option>{% endfor %}
-  </select>
-  <button>Сменить статус</button>
-</form>
-{% endif %}
+<div class="flow">
+  {% for s in ['new','in_progress','review','closed'] %}
+    <span class="flow-step {% if t.status == s %}on{% endif %}">{{ STATUS_LABEL[s] }}</span>
+  {% endfor %}
+</div>
 
-{% if current_user.role in ['admin','executor'] %}
-<form method="post" action="{{ url_for('ticket_assign', tid=t.id) }}">
-  <select name="executor_id">
-    <option value="">-- не назначен --</option>
-    {% for e in executors %}<option value="{{ e.id }}">{{ e.username }}</option>{% endfor %}
-  </select>
-  <button>Назначить исполнителя</button>
-</form>
-{% endif %}
+<div class="grid-2">
+  <div>
+    <div class="card">
+      <h2>Описание</h2>
+      <p style="margin:0;white-space:pre-wrap">{{ t.description or '—' }}</p>
+      <div class="muted" style="margin-top:14px;font-size:12px">
+        Категория: {{ t.category or '—' }} · Приоритет: {{ t.priority }} ·
+        Заявитель: {{ t.requester }} · Исполнитель: {{ t.executor or '—' }}
+      </div>
+    </div>
 
-<h3>Вложения</h3>
-<form method="post" action="{{ url_for('upload', tid=t.id) }}" enctype="multipart/form-data">
-  <input type="file" name="file" required>
-  <button>Загрузить</button>
-</form>
-<ul>
-{% for a in atts %}
-  <li><a href="{{ url_for('download', aid=a.id) }}">{{ a.filename }}</a> ({{ a.size }} байт)</li>
-{% endfor %}
-</ul>
+    <div class="card" style="margin-top:14px">
+      <h2>История изменений</h2>
+      <table>
+        <tr><th>Когда</th><th>Кто</th><th>Что</th></tr>
+        {% for h in history %}
+        <tr>
+          <td class="muted">{{ h.created_at }}</td>
+          <td>{{ h.username or 'system' }}</td>
+          <td>{{ h.action }}{% if h.old_value or h.new_value %}
+              <span class="muted">[{{ h.old_value }} → {{ h.new_value }}]</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
 
-<h3>История изменений</h3>
-<ul>
-{% for h in history %}
-  <li>{{ h.created_at }} — {{ h.username or 'system' }}: {{ h.action }}
-      {% if h.old_value or h.new_value %} [{{ h.old_value }} → {{ h.new_value }}]{% endif %}</li>
-{% endfor %}
-</ul>
+  <div>
+    {% if STATUS_FLOW.get(t.status) %}
+    <div class="card">
+      <h2>Действия</h2>
+      <form method="post" action="{{ url_for('ticket_status', tid=t.id) }}">
+        <label>Сменить статус</label>
+        <select name="status">
+          {% for s in STATUS_FLOW[t.status] %}<option value="{{ s }}">{{ STATUS_LABEL[s] }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-primary" style="margin-top:10px;width:100%">Применить</button>
+      </form>
+    </div>
+    {% endif %}
+
+    {% if current_user.role in ['admin','executor'] %}
+    <div class="card" style="margin-top:14px">
+      <h2>Исполнитель</h2>
+      <form method="post" action="{{ url_for('ticket_assign', tid=t.id) }}">
+        <select name="executor_id">
+          <option value="">— не назначен —</option>
+          {% for e in executors %}<option value="{{ e.id }}">{{ e.username }}</option>{% endfor %}
+        </select>
+        <button class="btn" style="margin-top:10px;width:100%">Назначить</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <div class="card" style="margin-top:14px">
+      <h2>Вложения</h2>
+      <form method="post" action="{{ url_for('upload', tid=t.id) }}" enctype="multipart/form-data">
+        <input type="file" name="file" required>
+        <button class="btn" style="margin-top:10px;width:100%">Загрузить</button>
+      </form>
+      <ul style="padding-left:18px;margin:14px 0 0">
+        {% for a in atts %}
+        <li><a href="{{ url_for('download', aid=a.id) }}" style="color:var(--accent)">{{ a.filename }}</a>
+            <span class="muted">({{ a.size }} байт)</span></li>
+        {% else %}
+        <li class="muted">Вложений нет</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
 {% endblock %}

@@ -1,17 +1,67 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Заявки</h2>
-<table border="1" cellpadding="5">
-<tr><th>#</th><th>Тема</th><th>Категория</th><th>Приоритет</th><th>Статус</th><th>Заявитель</th></tr>
-{% for t in tickets %}
-<tr>
-  <td><a href="{{ url_for('ticket_detail', tid=t.id) }}">{{ t.id }}</a></td>
-  <td>{{ t.title }}</td>
-  <td>{{ t.category or '-' }}</td>
-  <td>{{ t.priority }}</td>
-  <td>{{ STATUS_LABEL[t.status] }}</td>
-  <td>{{ t.requester }}</td>
-</tr>
-{% endfor %}
-</table>
+<div class="row between">
+  <div>
+    <h1>Заявки</h1>
+    <div class="muted" style="margin-top:4px">
+      Всего: {{ stats.total }} · новых: {{ stats.new_cnt or 0 }} · в работе: {{ stats.prog_cnt or 0 }}
+    </div>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('ticket_new') }}">＋ Новая заявка</a>
+</div>
+
+<div class="grid-4">
+  <div class="card stat">
+    <div class="label">Всего</div>
+    <div class="value">{{ stats.total }}</div>
+    <div class="sub">пользователей в системе: {{ users_cnt }}</div>
+  </div>
+  <div class="card stat">
+    <div class="label">Новые</div>
+    <div class="value" style="color:var(--accent)">{{ stats.new_cnt or 0 }}</div>
+    <div class="sub">ожидают исполнителя</div>
+  </div>
+  <div class="card stat">
+    <div class="label">В работе</div>
+    <div class="value" style="color:var(--violet)">{{ stats.prog_cnt or 0 }}</div>
+    <div class="sub">на проверке: {{ stats.review_cnt or 0 }}</div>
+  </div>
+  <div class="card stat">
+    <div class="label">Закрыто</div>
+    <div class="value" style="color:#7ee0a0">{{ stats.closed_cnt or 0 }}</div>
+    <div class="sub">отклонено: {{ stats.rejected_cnt or 0 }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Список заявок</h2>
+  <table>
+    <tr>
+      <th>#</th><th>Тема</th><th>Категория</th><th>Приоритет</th>
+      <th>Статус</th><th>Заявитель</th>
+    </tr>
+    {% for t in tickets %}
+    <tr>
+      <td><a href="{{ url_for('ticket_detail', tid=t.id) }}" style="color:var(--accent)">#{{ t.id }}</a></td>
+      <td>{{ t.title }}</td>
+      <td>{{ t.category or '—' }}</td>
+      <td>
+        {% if t.priority == 'high' %}<span style="color:var(--danger)">Высокий</span>
+        {% elif t.priority == 'low' %}<span class="muted">Низкий</span>
+        {% else %}Средний{% endif %}
+      </td>
+      <td>
+        {% if t.status == 'new' %}<span class="badge b-new">Новая</span>
+        {% elif t.status == 'in_progress' %}<span class="badge b-prog">В работе</span>
+        {% elif t.status == 'review' %}<span class="badge b-review">На проверке</span>
+        {% elif t.status == 'closed' %}<span class="badge b-closed">Закрыта</span>
+        {% else %}<span class="badge b-rejected">Отклонена</span>{% endif %}
+      </td>
+      <td>{{ t.requester }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="muted" style="text-align:center;padding:30px">Заявок пока нет</td></tr>
+    {% endfor %}
+  </table>
+</div>
 {% endblock %}

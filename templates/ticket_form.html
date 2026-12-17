@@ -1,18 +1,30 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Новая заявка</h2>
-<form method="post">
-  <input name="title" placeholder="Тема" required><br>
-  <textarea name="description" placeholder="Описание"></textarea><br>
-  <select name="category_id">
-    <option value="">-- категория --</option>
-    {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
-  </select><br>
-  <select name="priority">
-    <option value="low">Низкий</option>
-    <option value="medium" selected>Средний</option>
-    <option value="high">Высокий</option>
-  </select><br>
-  <button>Создать</button>
-</form>
+<a href="{{ url_for('tickets') }}" class="muted" style="font-size:13px">← К списку</a>
+<h1 style="margin:8px 0 18px">Новая заявка</h1>
+
+<div class="card" style="max-width:720px">
+  <form method="post">
+    <label>Тема</label>
+    <input name="title" required placeholder="Коротко о проблеме">
+
+    <label>Описание</label>
+    <textarea name="description" rows="5" placeholder="Подробности…"></textarea>
+
+    <label>Категория</label>
+    <select name="category_id">
+      <option value="">— выберите —</option>
+      {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+    </select>
+
+    <label>Приоритет</label>
+    <select name="priority">
+      <option value="low">Низкий</option>
+      <option value="medium" selected>Средний</option>
+      <option value="high">Высокий</option>
+    </select>
+
+    <button class="btn btn-primary" style="margin-top:18px">Создать заявку</button>
+  </form>
+</div>
 {% endblock %}
