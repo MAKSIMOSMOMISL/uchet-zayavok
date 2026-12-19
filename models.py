@@ -1,5 +1,6 @@
 import sqlite3
 from datetime import datetime
+from werkzeug.security import generate_password_hash
 
 DB_PATH = "service_desk.db"
 
@@ -17,7 +18,7 @@ def init_db():
         username TEXT UNIQUE NOT NULL,
         password_hash TEXT NOT NULL,
         email TEXT,
-        role TEXT NOT NULL DEFAULT 'requester',
+        role TEXT NOT NULL DEFAULT 'requester',  -- requester / executor / admin
         created_at TEXT NOT NULL
     );
 
@@ -31,8 +32,8 @@ def init_db():
         title TEXT NOT NULL,
         description TEXT,
         category_id INTEGER REFERENCES categories(id),
-        priority TEXT NOT NULL DEFAULT 'medium',
-        status TEXT NOT NULL DEFAULT 'new',
+        priority TEXT NOT NULL DEFAULT 'medium',  -- low / medium / high
+        status TEXT NOT NULL DEFAULT 'new',        -- new / in_progress / review / closed / rejected
         requester_id INTEGER NOT NULL REFERENCES users(id),
         executor_id INTEGER REFERENCES users(id),
         created_at TEXT NOT NULL,
@@ -69,6 +70,16 @@ def init_db():
     );
     """)
     conn.execute("INSERT OR IGNORE INTO categories(name) VALUES ('Общие')")
+    #временное: создание админа(до релиза)
+    has_admin = conn.execute(
+        "SELECT 1 FROM users WHERE username='admin'"
+    ).fetchone()
+    if not has_admin:
+        conn.execute(
+            "INSERT INTO users(username, password_hash, email, role, created_at) VALUES (?,?,?,?,?)",
+            ("admin", generate_password_hash("admin"), "", "admin", now())
+        )
+
     conn.commit()
     conn.close()
 
