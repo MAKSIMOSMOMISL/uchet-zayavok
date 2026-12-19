@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Service Desk</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 <style>
   :root{
     --bg:#0b0f0e; --panel:#121817; --panel2:#161d1c; --line:#1f2a28;
@@ -83,32 +84,41 @@
 <body>
 
 <header class="topbar">
-  <a class="brand" href="{{ url_for('tickets') }}">
-    <span class="logo">SD</span> Service Desk <small>v0.1</small>
+   <a class="brand" href="{{ url_for('tickets') }}">
+    <img class="logo" src="{{ url_for('static', filename='logo.png') }}" alt="Service Desk">
+    Service Desk <small>v1.0</small>
   </a>
-  <div class="icon-btn" title="Тема">◐</div>
 </header>
 
 <div class="layout">
   <aside class="sidebar">
     {% if current_user.is_authenticated %}
       <a class="nav-item {% if request.endpoint=='tickets' %}active{% endif %}" href="{{ url_for('tickets') }}">
-        <span class="ic">🏠</span> Обзор
+        <span class="ic">
+          <img src="{{ url_for('static', filename='overview.png') }}" alt="">
+        </span> Обзор
       </a>
       <a class="nav-item {% if request.endpoint=='ticket_new' %}active{% endif %}" href="{{ url_for('ticket_new') }}">
-        <span class="ic">＋</span> Новая заявка
+        <span class="ic">
+          <img src="{{ url_for('static', filename='new-ticket.png') }}" alt="">
+        </span> Новая заявка
       </a>
       {% if current_user.role == 'admin' %}
         <a class="nav-item {% if request.endpoint=='admin' %}active{% endif %}" href="{{ url_for('admin') }}">
-          <span class="ic">⚙</span> Админ-панель
+          <span class="ic">
+            <img src="{{ url_for('static', filename='admin.png') }}" alt="">
+          </span> Админ-панель
         </a>
       {% endif %}
+
       <div style="margin-top:auto;padding-top:14px;border-top:1px solid var(--line)">
         <div class="muted" style="font-size:12px;padding:4px 12px">Пользователь</div>
         <div style="padding:4px 12px;font-weight:600">{{ current_user.username }}</div>
         <div class="muted" style="font-size:12px;padding:0 12px">{{ ROLE_LABEL.get(current_user.role, current_user.role) }}</div>
         <a class="nav-item" style="margin-top:10px" href="{{ url_for('logout') }}">
-          <span class="ic">↩</span> Выйти
+          <span class="ic">
+            <img src="{{ url_for('static', filename='logout.png') }}" alt="">
+          </span> Выйти
         </a>
       </div>
     {% endif %}

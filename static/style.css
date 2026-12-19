@@ -15,12 +15,9 @@ a{color:inherit;text-decoration:none}
 .topbar{display:flex;align-items:center;gap:16px;padding:14px 24px;
         border-bottom:1px solid var(--line);background:#0e1413;position:sticky;top:0;z-index:10}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
-.brand .logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#2ee6a6,#0e8a63);
-             display:grid;place-items:center;color:#062018;font-weight:800}
+.brand .logo{width:30px;height:30px;border-radius:9px;object-fit:contain;display:block}
 .brand small{color:var(--muted);font-weight:400;font-size:11px;margin-left:4px}
 
-.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);
-          display:grid;place-items:center;color:var(--muted);cursor:pointer}
 .icon-btn:hover{color:var(--accent);border-color:var(--accent2)}
 
 .layout{display:flex;min-height:calc(100vh - 61px)}
@@ -30,7 +27,29 @@ a{color:inherit;text-decoration:none}
 .nav-item:hover{background:var(--panel);color:var(--text)}
 .nav-item.active{background:linear-gradient(135deg,#123c30,#0f2a23);color:var(--accent);
                  border:1px solid #1f6f55}
-.nav-item .ic{width:18px;text-align:center}
+.nav-item .ic{
+  width:72px;
+  height:72px;
+  flex:0 0 72px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+.nav-item .ic img{
+  width:72px;
+  height:72px;
+  max-width:72px;
+  max-height:72px;
+  object-fit:contain;
+  display:block;
+}
+.nav-item .ic svg{
+  width:72px;
+  height:72px;
+  display:block;
+}
+.nav-item.active .ic img{opacity:1}
 .main{flex:1;padding:24px;max-width:1400px}
 
 .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;
@@ -79,18 +98,14 @@ body.login-page{min-height:100vh;display:flex;flex-direction:column}
 .login-topbar{display:flex;align-items:center;justify-content:space-between;
               padding:14px 24px;border-bottom:1px solid var(--line);background:#0e1413}
 .login-topbar .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
-.login-topbar .brand .logo{width:30px;height:30px;border-radius:9px;
-  background:linear-gradient(135deg,#2ee6a6,#0e8a63);
-  display:grid;place-items:center;color:#062018;font-weight:800}
+.login-topbar .brand .logo{width:30px;height:30px;border-radius:9px;object-fit:contain;display:block}
 .login-topbar .brand small{color:var(--muted);font-weight:400;font-size:11px;margin-left:4px}
-.login-topbar .icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);
-  background:var(--panel);display:grid;place-items:center;color:var(--muted)}
 .login-wrap{flex:1;display:grid;place-items:center;padding:40px 16px}
 .login-card{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);
   border-radius:18px;padding:32px 28px 26px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
 .login-card .logo-big{width:54px;height:54px;margin:0 auto 14px;border-radius:16px;
-  background:linear-gradient(135deg,#2ee6a6,#0e8a63);display:grid;place-items:center;
-  color:#062018;font-weight:800;font-size:22px;box-shadow:0 0 0 6px rgba(46,230,166,.08)}
+  object-fit:contain;display:block;
+  box-shadow:0 0 0 6px rgba(46,230,166,.08)}
 .login-card h1{font-size:20px;text-align:center;margin:0}
 .login-card .sub{text-align:center;color:var(--muted);font-size:12px;margin:4px 0 22px}
 .login-card input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);
