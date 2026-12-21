@@ -10,15 +10,14 @@
 
 <header class="login-topbar">
   <a class="brand" href="{{ url_for('login') }}">
-    <img class="logo" src="{{ url_for('static', filename='logo.png') }}" alt="Service Desk">
-    Service Desk <small>v1.0</small>
+    <img class="logo" src="{{ url_for('static', filename='logo.png') }}" alt="deskme">
+    deskme <small>v0.1</small>
   </a>
 </header>
 
 <div class="login-wrap">
   <div class="login-card">
-    <img class="logo-big" src="{{ url_for('static', filename='logo.png') }}" alt="Service Desk">
-    <h1>Service Desk</h1>
+    <img class="logo-big" src="{{ url_for('static', filename='logo.png') }}" alt="deskme">
     <div class="sub">Внутренняя система заявок</div>
 
     {% with msgs = get_flashed_messages() %}
